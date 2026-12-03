@@ -7,6 +7,7 @@
 </p>
 
 Play chess with a friend on the same computer, either on a Swing board or in the terminal. Both interfaces use the same Java rules engine: a move that leaves your king in check is rejected in either interface, without changing the board or costing you a turn.
+</br>
 ![Chess Mini board with the white pawn on e2 selected and its legal moves to e3 and e4 highlighted](assets/chess-board.JPG)
 
 ## Quick start
