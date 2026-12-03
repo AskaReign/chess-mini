@@ -1,5 +1,11 @@
 # Chess Mini
 
+<p>
+  <a href="https://dev.java/"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/java/java-original.svg" height="36" alt="Java logo"></a>
+  <img src="https://img.shields.io/badge/Java-17%2B-27658D" height="22" alt="Java 17 or newer">
+  <img src="https://img.shields.io/badge/UI-Swing%20%2B%20AWT-496D47" height="22" alt="User interface: Swing and AWT">
+</p>
+
 Play chess with a friend on the same computer, either on a Swing board or in the terminal. Both interfaces use the same Java rules engine: a move that leaves your king in check is rejected in either interface, without changing the board or costing you a turn.
 
 ## Quick start
