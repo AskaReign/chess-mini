@@ -1,29 +1,55 @@
 # Chess Mini
 
-A two-player terminal chess game and a UI-independent rules engine. Requires JDK 17 or newer; no libraries or build tool needed.
+Play chess with a friend on the same computer, either on a Swing board or in the terminal. Both interfaces use the same Java rules engine: a move that leaves your king in check is rejected in either interface, without changing the board or costing you a turn.
 
-## Run
+## Quick start
 
-From this directory:
+Install a **JDK 17 or newer**. Check that `javac -version` and `java -version` both report 17 or newer. No external libraries, Maven, or Gradle are required.
+
+From the project root (the folder containing `src` and `test`), compile once:
 
 ```sh
-javac -d out src/Chess.java src/Main.java test/ChessTest.java
-java -cp out ChessTest
+javac -encoding UTF-8 --release 17 -d out src/Chess.java src/ChessGui.java src/Main.java test/ChessTest.java
+```
+
+Launch the graphical board:
+
+```sh
+java -cp out ChessGui
+```
+
+Click the white pawn on **e2** to highlight its legal destinations, then click **e4** to move it. White and Black take turns at the same board. To castle, select the king and click its destination. When a pawn reaches the last rank, choose its promotion piece. **Undo** takes back the most recent player's move; **New game** resets the board.
+
+## Play in the terminal
+
+```sh
 java -cp out Main
 ```
 
-White plays first. Enter `e2e4` to move the piece on e2 to e4. Enter `moves` for all legal moves, `undo` to take back one ply, or `quit`. Castle by moving the king two squares (for example `e1g1`). For promotion append `q`, `r`, `b`, or `n`, as in `a7a8n`. Uppercase pieces are White. A dot is an empty square.
+Enter an origin square followed by a destination square and press Enter. For example, `e2e4` moves the pawn from e2 to e4, `e1g1` castles White kingside when legal, and `a7a8n` promotes a pawn to a knight. Promotion choices are `q`, `r`, `b`, and `n`. Uppercase pieces are White, lowercase pieces are Black, and `.` marks an empty square.
 
-## Engine
+| Command | Action |
+| --- | --- |
+| `moves` | List legal moves for the current player. |
+| `undo` | Restore the position before the last move. |
+| `quit` | Exit the game. |
 
-`Chess` owns the position, side to move, castling rights, en passant target, and undo history. The same validation is used to play moves and generate the legal move list: check movement and occupancy, apply the full move on a copy, and reject it if the moving king is attacked. A rejected move never changes the game. `Main` handles all input and display.
+## How the rules engine works
 
-For a future GUI, read squares with `pieceAt("e4")`, submit input with `play("e2e4")`, and refresh from `turn()`, `status()`, and `legalMoves()`. `undo()` restores the entire previous position.
+[`Chess.java`](src/Chess.java) owns the position: the board, whose turn it is, castling rights, and the en passant target. It checks how a piece moves, applies the candidate move to a copy of the board, and checks whether the moving side's king is attacked. Only then does it commit the move. This matters for a pinned piece: a bishop may have a clear diagonal, but moving along it is illegal if doing so exposes its king. Undo restores the previous position, not just the piece that moved.
 
-## Scope
-
-Includes captures, blocked paths, king safety, castling, en passant, promotion and underpromotion, checkmate, and stalemate. Does not adjudicate repetition, the fifty/seventy-five-move rules, dead positions, timeouts, or draws by agreement. No AI, networking, or algebraic-notation parser.
+[`ChessGui.java`](src/ChessGui.java) handles mouse input and rendering; [`Main.java`](src/Main.java) handles terminal input and output. Neither interface needs its own castling or capture logic.
 
 ## Tests
 
-`ChessTest` is a dependency-free regression runner. It checks the opening move-tree count at three plies (8,902), illegal moves, special moves, undo, Fool's Mate, and stalemate.
+After compiling, run the dependency-free [test suite](test/ChessTest.java):
+
+```sh
+java -cp out ChessTest
+```
+
+Expected success message: `All chess tests passed.` The suite checks illegal moves, castling, en passant, underpromotion, undo, Fool's Mate, and stalemate. It also counts legal continuations from the starting position: after three half-moves (White, Black, White), the expected count is **8,902**.
+
+## Scope
+
+The game detects check, checkmate, and stalemate. It does not adjudicate repetition, fifty- or seventy-five-move draws, dead positions, or draws by agreement. It is a local two-player game with no computer opponent, clock, or network play.
